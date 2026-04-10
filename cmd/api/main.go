@@ -18,7 +18,7 @@ import (
 // @version 1.0
 // @description REST API server for transport card payment authorization
 // @host localhost:8888
-// @BasePath /api/v1
+// @BasePath /
 // @securityDefinitions.apikey BearerAuth
 // @in header
 // @name Authorization

@@ -4,14 +4,20 @@ FROM golang:1.21-alpine AS builder
 WORKDIR /app
 
 # Install git for fetching dependencies
-RUN apk add --no-cache git
+RUN apk add --no-cache git gcc musl-dev
 
 # Copy go mod files
 COPY go.mod go.sum ./
+ENV GOPROXY=direct
+ENV GOSUMDB=off
 RUN go mod download
 
 # Copy source code
 COPY . .
+
+# Generate Swagger documentation
+RUN go install github.com/swaggo/swag/cmd/swag@latest
+RUN swag init -g cmd/api/main.go
 
 # Build the application
 RUN CGO_ENABLED=1 GOOS=linux go build -a -installsuffix cgo -o main ./cmd/api
@@ -28,7 +34,7 @@ RUN apk add --no-cache \
     ca-certificates
 
 # Create necessary directories
-RUN mkdir -p /app/migrations /app/nginx/certs /var/log/nginx /etc/nginx/ssl
+RUN mkdir -p /app/migrations /etc/nginx/certs /var/log/nginx
 
 # Copy Go binary from builder
 COPY --from=builder /app/main /app/main
